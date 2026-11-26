@@ -22,7 +22,6 @@ from types import MethodType
 TRACE_LEVEL_NUM = 15
 logging.addLevelName(TRACE_LEVEL_NUM, "TRACE")
 
-
 class PlexResponse(Response):
     def __str__(self):
         return self.content
@@ -198,7 +197,7 @@ def setup_network(core, prefs):
         read=3,
         connect=3,
         backoff_factor=0.5,
-        status_forcelist=(500, 502, 504),
+        status_forcelist=(429, 500, 502, 503, 504),
     )
     core.networking.session.mount('https://', PlexHTTPAdapter(max_retries=retry))
     core.networking.session.mount('http://', PlexHTTPAdapter(max_retries=retry))

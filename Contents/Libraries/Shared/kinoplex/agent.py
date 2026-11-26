@@ -12,7 +12,15 @@ class KinoPlex(object):
 
     def fire(self, event, *args, **kwargs):
         self.trace('fired %s with params: %s', event, args)
-        [getattr(s, event)(*args, **kwargs) for s in self.sources]
+        for s in self.sources:
+            try:
+                getattr(s, event)(*args, **kwargs)
+            except Exception, e:
+                self.api.Log.Error(
+                    'Source %s failed on %s: %s', type(s).__name__, event, e, exc_info=True
+                )
+                if event != 'update':
+                    raise
 
     def quick_search(self, results, media, lang, manual, primary):
         self.trace('perform quick search on filename %s', media.filename)

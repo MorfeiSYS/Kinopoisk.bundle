@@ -15,6 +15,8 @@ class mydict(defaultdict):
 tree = lambda x={}: mydict(tree, x)
 config = tree()
 
+KINOPOISK_DEFAULT_API_KEY = '93fbd7a8-47d8-4c0d-a822-8615816c9536'
+
 # agent config section
 config['contrib']['Movies'] = ['com.plexapp.agents.kinopoiskru', 'com.plexapp.agents.themoviedb', 'com.plexapp.agents.imdb']
 config['contrib']['TV_Shows'] = ['com.plexapp.agents.themoviedb', 'com.plexapp.agents.thetvdb']
@@ -41,7 +43,7 @@ config['kinopoisk']['api']['headers'] = {
     'Accept': 'application/json',
     'device': 'android',
     'Android-Api-Version': '22',
-	'X-API-KEY': '93fbd7a8-47d8-4c0d-a822-8615816c9536',
+	'X-API-KEY': KINOPOISK_DEFAULT_API_KEY,
     'User-Agent': 'Android client (4.4 / api22),ru.kinopoisk/4.2.1 (52)'
 }
 
@@ -53,7 +55,7 @@ config['kinopoisk']['main']['headers'] = lambda: {
     'Accept-Language': 'en-US,en;q=0.8,ru;q=0.7,uk;q=0.5,de-DE;q=0.3,de;q=0.2',
     'User-agent': generate_user_agent(),
     'X-Compress': 'null',
-	'X-API-KEY': '93fbd7a8-47d8-4c0d-a822-8615816c9536',
+	'X-API-KEY': KINOPOISK_DEFAULT_API_KEY,
     'Upgrade-Insecure-Requests': '1'
 }
 

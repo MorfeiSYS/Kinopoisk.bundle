@@ -178,8 +178,12 @@ class MovieValidator(Validator):
                     break
                 result[poster] = (thumb[0], len(result)+1)        
 
-        if not result or 1==1:
-            result[document['main_poster']['full']] = (document['main_poster']['thumb'], 1)   
+        main = document.get('main_poster') or {}
+        full, thumb = main.get('full'), main.get('thumb')
+        if full and thumb:
+            result[full] = (thumb, 1)
+        elif not result:
+            self.api.Log.Warn('No posters available for metadata id %s', document.get('id'))
 
         return result
 

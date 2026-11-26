@@ -2,13 +2,51 @@
 from base import SourceBase
 
 import re
+import time
 from guessit import guessit
+from kinoplex.kinopoisk_api import kinopoisk_api_headers, kinopoisk_main_headers, kinopoisk_throttle
 
 KP_REGEXP = re.compile(r'(kinopoisk|kp)-(\d+)')
 
 class KinopoiskSource(SourceBase):
     def __init__(self, app):
         super(KinopoiskSource, self).__init__(app)
+
+    def _fetch_json(self, url, headers=None):
+        kinopoisk_throttle()
+        if headers is None:
+            headers = kinopoisk_main_headers(self.api)
+        else:
+            headers = dict(headers)
+            headers['X-API-KEY'] = kinopoisk_api_headers(self.api).get('X-API-KEY')
+        return super(KinopoiskSource, self)._fetch_json(url, headers)
+
+    def _unwrap_kinopoisk_data(self, data):
+        if isinstance(data, list):
+            return data
+        if not isinstance(data, dict):
+            return {}
+        if self._is_kinopoisk_api_error(data):
+            self.l.Warn(
+                'Kinopoisk API error: %s',
+                data.get('message') or data.get('errorMessage') or data.get('statusCode')
+            )
+            return {}
+        if data.get('data') is not None:
+            return data.get('data') or {}
+        return data
+
+    def _is_kinopoisk_api_error(self, data):
+        if data.get('films') is not None or data.get('items') is not None:
+            return False
+        if data.get('kinopoiskId') or data.get('filmId') or data.get('nameRu') or data.get('nameEn'):
+            return False
+        status = data.get('statusCode')
+        if status in (401, 402, 403, 429):
+            return True
+        if data.get('errorMessage'):
+            return True
+        return False
 
     @staticmethod
     def clear_text(text):
@@ -28,7 +66,7 @@ class KinopoiskSource(SourceBase):
         page = 1
         json = self._fetch_json(
             self.conf.main.yasearch % media_name % page,
-            headers=self.conf.main.headers()
+            headers=kinopoisk_main_headers(self.api)
         )
         json = json[2] if 2 <= len(json) else []
         cnt = 0
@@ -49,7 +87,7 @@ class KinopoiskSource(SourceBase):
         page = 1
         json = self._fetch_json(
             self.conf.main.search % (media_name , page),
-            headers=self.conf.main.headers()
+            headers=kinopoisk_main_headers(self.api)
         )
         cnt = 0
         pagesCount = 0
@@ -73,7 +111,7 @@ class KinopoiskSource(SourceBase):
                 while page <= pagesCount and pagesCount < 21: 
                     json = self._fetch_json(
                         self.conf.main.search % (media_name , page),
-                        headers=self.conf.main.headers()
+                        headers=kinopoisk_main_headers(self.api)
                     )
                     for i, movie in enumerate(json['films']):
                         if movie['year'].isdigit():
@@ -94,7 +132,7 @@ class KinopoiskSource(SourceBase):
 
         json = self._fetch_json(
             self.conf.api.search % media_name,
-            headers=self.conf.api.headers
+            headers=kinopoisk_api_headers(self.api)
         )
         json = json.get('data', {}).get('items', {})
         cnt = 0
@@ -233,17 +271,41 @@ class KinopoiskSource(SourceBase):
         results.Sort('score', descending=True)
 
     def make_request(self, link, *args):
-        data = {}
-        try:
-            data = self.api.JSON.ObjectFromURL(
-                link % args, headers=self.conf.api.headers)            
-        except:
-            self.l.Error('Something goes wrong with request', exc_info=True)
-        finally:
-            if not (isinstance(data, list)):        
-                if data.get('data'):
-                    data = data.get('data', {})
-        return data
+        url = link % args
+        headers = kinopoisk_api_headers(self.api)
+        retries = 3
+        for attempt in range(retries):
+            kinopoisk_throttle()
+            try:
+                req = self.api.HTTP.Request(url, headers=headers)
+                status = getattr(req, 'status_code', None)
+                if status and status not in (200, 201):
+                    self.l.Warn(
+                        'Kinopoisk API HTTP %s for %s (attempt %s/%s)',
+                        status, url, attempt + 1, retries
+                    )
+                    if status in (429, 402, 403, 502, 503) and attempt < retries - 1:
+                        time.sleep(0.5 * (2 ** attempt))
+                        continue
+                    return {}
+                if not req or not getattr(req, 'content', None):
+                    if attempt < retries - 1:
+                        time.sleep(0.5 * (2 ** attempt))
+                        continue
+                    return {}
+                data = self.api.JSON.ObjectFromString(req.content)
+            except Exception:
+                self.l.Error('Something goes wrong with request', exc_info=True)
+                if attempt < retries - 1:
+                    time.sleep(0.5 * (2 ** attempt))
+                    continue
+                return {}
+            data = self._unwrap_kinopoisk_data(data)
+            if data:
+                return data
+            if attempt < retries - 1:
+                time.sleep(0.5 * (2 ** attempt))
+        return {}
 
     def update(self, metadata, media, lang, force=False, periodic=False):
         self.l('update KinopoiskSource')
@@ -263,20 +325,27 @@ class KinopoiskSource(SourceBase):
         movie_data = self.make_request(self.conf.api.film_details, metadata['id'])
 
         if not movie_data:
+            self.l.Warn('Kinopoisk film details empty for id %s', metadata.get('id'))
+            return
+
+        title_raw = movie_data.get('nameRu') or movie_data.get('nameEn') or movie_data.get('nameOriginal')
+        if not title_raw:
+            self.l.Warn('Kinopoisk film data has no title for id %s', metadata.get('id'))
             return
 
         if movie_data.get('imdbId'):
             metadata['meta_ids']['imdb'] = movie_data.get('imdbId');  
         
         repls = (u' (видео)', u' (ТВ)', u' (мини-сериал)', u' (сериал)')
-        metadata['title'] = reduce(lambda a, kv: a.replace(kv, ''), repls, movie_data['nameRu'])
+        metadata['title'] = reduce(lambda a, kv: a.replace(kv, ''), repls, title_raw)
 
         if 'nameOriginal' in movie_data and movie_data['nameOriginal'] != movie_data['nameRu']:
             metadata['original_title'] = movie_data['nameOriginal']
 
         metadata['tagline'] = movie_data.get('slogan', '')
         if movie_data.get('ratingAgeLimits'):
-            metadata['content_rating_age'] = int(movie_data.get('ratingAgeLimits').replace('age', '') or 0)
+            age = int(movie_data.get('ratingAgeLimits').lower().replace('age', '') or 0)
+            metadata['content_rating_age'] = age
         try:
             metadata['year'] = int(movie_data.get('year', ''))
         except:
@@ -294,7 +363,7 @@ class KinopoiskSource(SourceBase):
         if self.api.Prefs['content_rating'] == "MPAA" and movie_data.get('ratingMpaa'):
             metadata['content_rating'] = movie_data.get('ratingMpaa', '').upper()
         elif self.api.Prefs['content_rating'] == "Возраст" and movie_data.get('ratingAgeLimits'):
-            metadata['content_rating'] = '%s+' % movie_data.get('ratingAgeLimits')
+            metadata['content_rating'] = '%d+' % metadata['content_rating_age']
 
         if movie_data.get('premiereWorld'):
             metadata['originally_available_at'] = self.api.Datetime.ParseDate(
