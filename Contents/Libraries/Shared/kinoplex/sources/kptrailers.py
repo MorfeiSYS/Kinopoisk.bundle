@@ -168,10 +168,13 @@ class KPTrailersSource(SourceBase):
 
             trailers = {}
             for p in self.chunks(params, 80):
-                trailers.update(self._fetch_json(
-                    self.conf.extras.url % self.make_request(p),
-                    headers=self.conf.extras.headers()
-                ))
+                try:
+                    trailers.update(self._fetch_json(
+                        self.conf.extras.url % self.make_request(p),
+                        headers=self.conf.extras.headers()
+                    ) or {})
+                except Exception:
+                    self.l.Error('Failed to load trailers from widgets API', exc_info=True)
 
             for key, trailer in trailers.iteritems():
                 season = episode = None
