@@ -142,7 +142,11 @@ class MovieValidator(Validator):
         posters = dict(empty={}, local={}, other={})
         result = {}
         lang = {'ru': 'local', '00': 'empty', None: 'empty', 'en': 'other', 'xx': 'other'}
-        order_list = ['mm', 'itunes', 'fanart', 'tmdb', 'kp']
+        try:
+            mm_on = self.api.Prefs['moviemania_posters'] in (True, 'true', u'true', '1', 1)
+        except Exception:
+            mm_on = False
+        order_list = (['mm'] if mm_on else []) + ['itunes', 'fanart', 'tmdb', 'kp']
         prior_list = ['local', 'empty', 'other']
 
         priority = self.api.Prefs['poster_priority']

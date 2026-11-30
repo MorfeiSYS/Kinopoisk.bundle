@@ -1,11 +1,17 @@
 # Kinopoisk.bundle Changelog
 
+v3.0.5 / 2026-11-28
+==================
+
+  * change: Постеры MovieMania.io отключены по умолчанию (сервис недоступен); опция «Постеры с MovieMania.io» в настройках агента
+
 v3.0.4 / 2026-11-28
 ==================
 
   * fix: Загрузка трейлеров с widgets.kinopoisk.ru — убран Brotli (`br`) из Accept-Encoding (Plex не распаковывает), запрос JSON с `Accept: application/json`
   * fix: `_fetch_json` не возвращает `None` при ошибке парсинга (исключает `TypeError` в KPTrailersSource)
   * fix: Устойчивость KPTrailersSource при сбое пакетного запроса трейлеров
+  * fix: MovieMania — нет падения update при ошибке сети/прокси (ответ HTTP.Request = None)
 
 v3.0.3 / 2026-11-26
 ==================

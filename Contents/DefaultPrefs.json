@@ -80,6 +80,12 @@
     "default": "5"
   },
   {
+    "id": "moviemania_posters",
+    "label": "Постеры с MovieMania.io (сервис часто недоступен)",
+    "type": "bool",
+    "default": "false"
+  },
+  {
     "id": "desc_show_slogan",
     "label": "Отображать слоган в описании",
     "type": "bool",

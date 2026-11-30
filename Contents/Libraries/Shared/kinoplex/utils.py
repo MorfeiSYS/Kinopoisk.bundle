@@ -125,7 +125,7 @@ def requests_http_request(self, url, values=None, headers={}, cacheTime=None, en
     except exceptions.RequestException as e:
         self._core.log.error("Failed request %s: %s", url, e)
 
-    if url_cache != None:
+    if url_cache != None and req is not None:
         content_type = req.headers.get('Content-Type', '')
         if self._core.plugin_class == 'Agent' and not _content_type_allowed(content_type):
             self._core.log.debug("Not caching '%s' (content type '%s' not cacheable in Agent plug-ins)", url, content_type)
