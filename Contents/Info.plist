@@ -15,13 +15,11 @@
             использование информации которого защищается
             &lt;a href=&quot;http://www.kinopoisk.ru/level/76/doc/usage/&quot;&gt;пользовательским соглашением&lt;/a&gt;.
             &lt;br&gt; &lt;br&gt;
-            Для желающих посодействовать автору в разработке плагина:
+            Сообщения об ошибках:
             &lt;br&gt;
-            - &lt;a href=&quot;https://github.com/Jenstel/Kinopoisk.bundle/issues&quot; target=&quot;blank&quot;&gt;Сообщить об ошибке&lt;/a&gt;            
-            &lt;br&gt;
-            - &lt;a href=&quot;https://money.yandex.ru/to/4100174294324&quot; target=&quot;blank&quot;&gt;Помочь на YandexMoney&lt;/a&gt;
+            - &lt;a href=&quot;https://github.com/Jenstel/Kinopoisk.bundle/issues&quot; target=&quot;blank&quot;&gt;Сообщить об ошибке&lt;/a&gt;
 			&lt;br&gt; &lt;br&gt;
-			Версия 3.0.5
+			Версия 3.0.6
         </string>
         <key>PlexPluginCodePolicy</key>
         <string>Elevated</string>

@@ -62,8 +62,6 @@ sudo systemctl restart plexmediaserver
 6. Приоритет локализованных обложек фильмов
 7. Поддержка прокси-серверов (http, sock5)
 
-![Скриншот](https://b.radikal.ru/b41/1901/88/404cf326bbff.png)
-
 ## [Список изменений](CHANGELOG.md)
 
 ## Получение API-ключа
