@@ -1,1 +1,1 @@
-__version__ = (3, 0, 1, 'stable')
+__version__ = (3, 0, 7, 'stable')

@@ -17,9 +17,9 @@
             &lt;br&gt; &lt;br&gt;
             Сообщения об ошибках:
             &lt;br&gt;
-            - &lt;a href=&quot;https://github.com/Jenstel/Kinopoisk.bundle/issues&quot; target=&quot;blank&quot;&gt;Сообщить об ошибке&lt;/a&gt;
+            - &lt;a href=&quot;https://github.com/MorfeiSYS/Kinopoisk.bundle/issues&quot; target=&quot;blank&quot;&gt;Сообщить об ошибке&lt;/a&gt;
 			&lt;br&gt; &lt;br&gt;
-			Версия 3.0.6
+			Версия 3.0.7
         </string>
         <key>PlexPluginCodePolicy</key>
         <string>Elevated</string>

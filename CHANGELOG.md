@@ -1,5 +1,12 @@
 # Kinopoisk.bundle Changelog
 
+v3.0.7 / 2026-12-06
+==================
+
+  * feature: Репозиторий автообновлений по умолчанию — MorfeiSYS (форк)
+  * docs: README — установка, автообновление и чеклист релиза
+  * fix: Синхронизированы версии (`Info.plist`, `kinoplex.__version__`, `Contents/VERSION`)
+
 v3.0.6 / 2026-12-06
 ==================
 

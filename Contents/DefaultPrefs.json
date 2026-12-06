@@ -1,7 +1,7 @@
 [
   {
     "id": "github_issues",
-    "label": "(!) О всех ошибках, проблемах, пожелания в работе агента просьба сообщать в ветку на GitHub https://github.com/Jenstel/Kinopoisk.bundle/issues",
+    "label": "(!) О всех ошибках, проблемах, пожелания в работе агента просьба сообщать в ветку на GitHub https://github.com/MorfeiSYS/Kinopoisk.bundle/issues",
     "type":"bool"
   },
   {
@@ -167,11 +167,12 @@
     "label":"Репозиторий обновлений",
     "type": "enum",
     "values": [
-	  "jenstel",
+      "MorfeiSYS",
+      "jenstel",
       "amirotin",
       "ziemenz"
     ],
-    "default": "jenstel"
+    "default": "MorfeiSYS"
   },
   {
     "id":"update_channel",
