@@ -1,6 +1,6 @@
 # Kinopoisk.bundle
 
-> Документация в разработке. Последнее обновление 21.05.2020 г.
+> Версия плагина **3.0.7** (форк [MorfeiSYS](https://github.com/MorfeiSYS/Kinopoisk.bundle)). Документация обновлена 06.12.2026 г.
 
 Данный плагин является агентом для [Plex Media Server](https://plex.tv) и грузит информацию о фильмах с сайта [Кинопоиск](https://www.kinopoisk.ru).
 
