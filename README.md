@@ -8,7 +8,7 @@
 [Скачать Plex Media Server](https://www.plex.tv/media-server-downloads/) для вашей операционной системы. Далее Plex Media Server - PMS.
 
 ## Пути и установка плагина
-Скачайте ZIP-архив с сайта [github.com](https://github.com/Jenstel/Kinopoisk.bundle)
+Скачайте ZIP-архив или релиз с [github.com/MorfeiSYS/Kinopoisk.bundle](https://github.com/MorfeiSYS/Kinopoisk.bundle)
 
 ![Скриншот](https://user-images.githubusercontent.com/562733/135882979-d7c38ba7-a643-4da5-94f7-aec144cc7011.png)
 ### Windows
@@ -22,7 +22,7 @@
 ```
 sudo apt update && sudo apt install -y git
 cd /var/lib/plexmediaserver/Library/Application\ Support/Plex\ Media\ Server/Plug-ins/
-sudo git clone https://github.com/Jenstel/Kinopoisk.bundle.git
+sudo git clone https://github.com/MorfeiSYS/Kinopoisk.bundle.git
 sudo chown -R plex:plex Kinopoisk.bundle/
 sudo systemctl restart plexmediaserver
 ```
@@ -62,7 +62,31 @@ sudo systemctl restart plexmediaserver
 6. Приоритет локализованных обложек фильмов
 7. Поддержка прокси-серверов (http, sock5)
 
-![Скриншот](https://b.radikal.ru/b41/1901/88/404cf326bbff.png)
+## Автообновление
+
+В настройках агента Kinopoisk в Plex:
+
+| Параметр | Рекомендация |
+|----------|----------------|
+| **Репозиторий обновлений** | `MorfeiSYS` (этот форк; также доступны `jenstel`, `amirotin`, `ziemenz`) |
+| **Канал обновления** | `stable` — последний [GitHub Release](https://github.com/MorfeiSYS/Kinopoisk.bundle/releases); `beta` — ветка `beta`; `none` — отключить |
+| **Интервал проверки** | по умолчанию 60 минут |
+
+Плагин сравнивает файл `Contents/VERSION` с версией на GitHub и при отличии скачивает `Kinopoisk.bundle/archive/{тег}.zip`. Нужен доступ PMS к `api.github.com` и `github.com`.
+
+Статус последней проверки: в Plex откройте канал **Kinopoisk** (раздел «Плагины») → **Статус автообновления**.
+
+### Релизы (сопровождение)
+
+Перед публикацией релиза выровняйте одно и то же значение **3.0.x** (пример для 3.0.7):
+
+1. [Contents/Info.plist](Contents/Info.plist) — строка «Версия …» в `PlexAgentAttributionText`
+2. [Contents/Libraries/Shared/kinoplex/__init__.py](Contents/Libraries/Shared/kinoplex/__init__.py) — `__version__ = (3, 0, 7, 'stable')`
+3. [Contents/VERSION](Contents/VERSION) — тег релиза без префикса `v`, например `3.0.7` (до 7 символов; используется автообновлением)
+4. [CHANGELOG.md](CHANGELOG.md) — секция `v3.0.7 / дата`
+5. На GitHub: тег **`3.0.7`** и **Release** с этим тегом (канал `stable`)
+
+Для канала `beta` поддерживайте ветку `beta` в репозитории; версия берётся из SHA коммита (первые 7 символов).
 
 ## [Список изменений](CHANGELOG.md)
 
@@ -76,4 +100,4 @@ sudo systemctl restart plexmediaserver
 Автор доработок: Aleksey Ganuta aka [@ziemenz](https://t.me/ziemenz) и [@Jenstel](https://t.me/Jenstel)<br />
 Документация: Vladimir Sharapov aka [@EvelRus](mailto:evelrus@mail.ru)
 
-Постоянная ссылка на обновленный плагин - [https://github.com/Jenstel/Kinopoisk.bundle](https://github.com/Jenstel/Kinopoisk.bundle)
+Форк и обновления — [https://github.com/MorfeiSYS/Kinopoisk.bundle](https://github.com/MorfeiSYS/Kinopoisk.bundle) (исходный проект: [Jenstel/Kinopoisk.bundle](https://github.com/Jenstel/Kinopoisk.bundle))

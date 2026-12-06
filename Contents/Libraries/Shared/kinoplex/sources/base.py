@@ -26,7 +26,13 @@ class SourceBase(object):
         data = None
         try:
             req = self.api.HTTP.Request(url, headers=headers)
-            if req and req.status_code == 200:
+            if req is None:
+                self.l.Warn('Request failed for %s', url)
+            elif req.status_code != 200:
+                self.l.Warn('Request %s returned status %s', url, req.status_code)
+            elif not req.content:
+                self.l.Warn('Request %s returned empty body', url)
+            else:
                 data = getattr(self.api, obj_type).ObjectFromString(req.content)
         except Exception:
             self.l.Error('Something goes wrong with request', exc_info=True)
@@ -34,6 +40,8 @@ class SourceBase(object):
 
     def _fetch_json(self, url, headers={'Accept-Encoding': 'gzip'}):
         json = self._fetch('JSON', url, headers)
+        if json is None:
+            return {}
         if isinstance(json, dict) and json.get('captcha', {}):
             self.l.Warn('Request returned captcha validation')
             return {}

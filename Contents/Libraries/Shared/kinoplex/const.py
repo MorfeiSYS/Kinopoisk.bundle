@@ -74,9 +74,9 @@ config['kptrailers']['extras']['captcha'] = 'https://www.kinopoisk.ru/checkcaptc
 config['kptrailers']['extras']['url'] = 'https://widgets.kinopoisk.ru/discovery/api/trailers?params=%s'
 config['kptrailers']['extras']['headers'] = lambda:{
     'X-Requested-With': 'XMLHttpRequest',
-    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8',
+    'Accept': 'application/json',
     'Referer': 'https://www.kinopoisk.ru',
-    'Accept-Encoding': 'gzip, deflate, br',
+    'Accept-Encoding': 'gzip, deflate',
     'Accept-Language': 'ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7',
     'User-Agent': generate_user_agent(),
     'DNT':'1'

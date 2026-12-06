@@ -1,5 +1,31 @@
 # Kinopoisk.bundle Changelog
 
+v3.0.7 / 2026-12-06
+==================
+
+  * feature: Репозиторий автообновлений по умолчанию — MorfeiSYS (форк)
+  * docs: README — установка, автообновление и чеклист релиза
+  * fix: Синхронизированы версии (`Info.plist`, `kinoplex.__version__`, `Contents/VERSION`)
+
+v3.0.6 / 2026-12-06
+==================
+
+  * docs: Удалена рекламная ссылка на скриншот (radikal.ru) из README
+  * docs: Убрана ссылка на пожертвование YandexMoney из описания агента в Plex
+
+v3.0.5 / 2026-11-28
+==================
+
+  * change: Постеры MovieMania.io отключены по умолчанию (сервис недоступен); опция «Постеры с MovieMania.io» в настройках агента
+
+v3.0.4 / 2026-11-28
+==================
+
+  * fix: Загрузка трейлеров с widgets.kinopoisk.ru — убран Brotli (`br`) из Accept-Encoding (Plex не распаковывает), запрос JSON с `Accept: application/json`
+  * fix: `_fetch_json` не возвращает `None` при ошибке парсинга (исключает `TypeError` в KPTrailersSource)
+  * fix: Устойчивость KPTrailersSource при сбое пакетного запроса трейлеров
+  * fix: MovieMania — нет падения update при ошибке сети/прокси (ответ HTTP.Request = None)
+
 v3.0.3 / 2026-11-26
 ==================
 
